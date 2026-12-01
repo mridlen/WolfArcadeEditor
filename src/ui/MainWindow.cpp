@@ -10,6 +10,8 @@
 #include <QActionGroup>
 #include <QApplication>
 #include <QCloseEvent>
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <QDir>
 #include <QDockWidget>
 #include <QFile>
@@ -23,8 +25,11 @@
 #include <QSettings>
 #include <QStackedWidget>
 #include <QStandardPaths>
+#include <QScreen>
 #include <QStatusBar>
+#include <QTextBrowser>
 #include <QToolBar>
+#include <QVBoxLayout>
 
 using namespace uwmf;
 
@@ -611,8 +616,21 @@ void MainWindow::settings()
 
 void MainWindow::showControls()
 {
-    QMessageBox::information(
-        this, tr("Controls"),
+    // A modeless, resizable window with scrolling text: the list is taller
+    // than small screens, and it is handy to keep open while editing.
+    if (auto *open = findChild<QDialog *>("controlsDialog")) {
+        open->show();
+        open->raise();
+        open->activateWindow();
+        return;
+    }
+    auto *dlg = new QDialog(this);
+    dlg->setObjectName("controlsDialog");
+    dlg->setWindowTitle(tr("Controls"));
+    auto *lay = new QVBoxLayout(dlg);
+    auto *text = new QTextBrowser(dlg);
+    text->setOpenLinks(false);
+    text->setHtml(
         tr("<h3>Navigation</h3>"
            "Mouse wheel: zoom · Middle-drag or Space+drag: pan · Arrow keys: pan · Ctrl+0: fit<br>"
            "<h3>Modes</h3>"
@@ -628,4 +646,14 @@ void MainWindow::showControls()
            "Click a cell: select its triggers · Click an empty cell: add from preset · Drag: move · Del: delete<br>"
            "<h3>Map</h3>"
            "Ctrl+Shift+Z: auto-assign zones · F7: check problems · F5: test in WolfArcade"));
+    lay->addWidget(text);
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close, dlg);
+    connect(buttons, &QDialogButtonBox::rejected, dlg, &QDialog::close);
+    lay->addWidget(buttons);
+
+    // Start at a comfortable size, but never larger than the screen allows.
+    QSize size(620, 560);
+    if (QScreen *s = screen()) size = size.boundedTo(s->availableGeometry().size() * 0.8);
+    dlg->resize(size);
+    dlg->show();
 }
