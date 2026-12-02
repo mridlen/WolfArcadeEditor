@@ -462,7 +462,9 @@ QString findDefaultGameExecutable()
 {
     QDir d(QCoreApplication::applicationDirPath());
     for (int up = 0; up < 6; ++up) {
-        for (const char *rel : {"WolfArcade/build/linux-release/wolfarcade", "../WolfArcade/build/linux-release/wolfarcade",
+        // WolfArcade's build scripts put the game in build/<os>-release.
+        for (const char *rel : {"WolfArcade/build/linux-release/wolfarcade", "WolfArcade/build/windows-release/wolfarcade.exe",
+                                "WolfArcade/build/macos-release/wolfarcade", "WolfArcade/build/freebsd-release/wolfarcade",
                                 "WolfArcade/build/wolfarcade", "wolfarcade", "wolfarcade.exe"}) {
             QFileInfo fi(d.filePath(rel));
             if (fi.exists() && fi.isExecutable() && fi.isFile()) return fi.absoluteFilePath();

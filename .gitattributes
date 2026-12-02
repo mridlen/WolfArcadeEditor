@@ -1,0 +1,4 @@
+# cmd.exe can mis-parse labels and goto in LF-only batch files.
+*.bat text eol=crlf
+# A CRLF shell script fails with "bad interpreter" on Unix.
+*.sh text eol=lf

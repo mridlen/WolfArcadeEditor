@@ -29,10 +29,39 @@ Features
 Building
 --------
 
+### The easy way: build scripts
+
+**Linux, macOS, FreeBSD:**
+
+```sh
+./tools/build.sh                 # check dependencies, configure, build
+./tools/build.sh --install-deps  # install anything missing (asks for sudo)
+./tools/build.sh --test          # build, then run the tests
+./tools/build.sh --run map.wad   # build, then open a map
+./tools/build.sh --help          # all options
+```
+
+**Windows:** double-click `build.bat`, or run it from a command prompt. It uses
+[MSYS2](https://www.msys2.org/) (`winget install --id MSYS2.MSYS2`). Run
+`build.bat -InstallDeps` once to install the compiler and Qt, then `build.bat`.
+It copies the Qt DLLs and platform plugin next to the exe, so the
+`build\windows-release` folder runs on its own.
+
+The scripts check that every dependency is present before compiling, and say
+which package to install if one isn't. They build into `build/<os>-release`, so a
+checkout shared between machines never mixes their builds. They also look for
+your game data and a built WolfArcade.
+
+Each Qt source file takes about half a gigabyte to compile, so by default the
+scripts run one compile job per GB of free memory, up to the number of cores.
+Use `--jobs N` (`-Jobs N` on Windows) to choose.
+
+### By hand
+
 Requirements:
 
 - CMake 3.21 or newer
-- A C++20 compiler (GCC, Clang or MSVC)
+- A C++20 compiler (GCC 10+, Clang 10+ or MSVC)
 - Qt 6.2 or newer (Widgets; Qt Test as well if you want the UI tests)
 
 ```sh
